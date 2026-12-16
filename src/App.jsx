@@ -708,6 +708,8 @@ export default function App() {
                 ))}
               </>
             ) : tab === 'bookings' ? (
+              <>
+              <p className="fine">For manual payments, verify that the money has reached Ena Coach before selecting Confirm Payment. Confirmed bookings reserve their seats; cancelled bookings release them.</p>
               <div className="booking-list">
                 {bookings.length === 0 ? <p>No bookings found.</p> : bookings.map(item => (
                   <article key={item.id}>
@@ -716,17 +718,32 @@ export default function App() {
                       <small>{item.trips?.origin} to {item.trips?.destination} · {item.travel_date} · Seats: {(item.seat_numbers || []).join(', ')}</small>
                       <small>{item.phone} · {item.booking_ref}</small>
                     </div>
-                    <div>
+                    <div className="booking-admin-actions">
                       <b>{money(item.total_amount)}</b>
-                      <select value={item.status} onChange={event => setBookingStatus(item.id, event.target.value)}>
-                        <option>pending</option>
-                        <option>confirmed</option>
-                        <option>cancelled</option>
-                      </select>
+                      <strong className={`status ${item.status}`}>{item.status}</strong>
+                      {item.status === 'pending' && (
+                        <button
+                          type="button"
+                          className="submit"
+                          onClick={() => setBookingStatus(item.id, 'confirmed')}
+                        >
+                          Confirm Payment
+                        </button>
+                      )}
+                      {item.status !== 'cancelled' && (
+                        <button
+                          type="button"
+                          className="outline"
+                          onClick={() => setBookingStatus(item.id, 'cancelled')}
+                        >
+                          Cancel Booking
+                        </button>
+                      )}
                     </div>
                   </article>
                 ))}
               </div>
+              </>
             ) : (
               <div className="reports">
                 <div className="report-grid">
